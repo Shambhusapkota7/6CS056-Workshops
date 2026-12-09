@@ -5,70 +5,67 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class CourseController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        $courses = Course::with('user')->latest()->get();
+        $courses = $request->user()->role === 'admin'
+            ? Course::with('user')->latest()->get()
+            : $request->user()->courses()->with('user')->latest()->get();
 
         return view('courses.index', compact('courses'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        return view('courses.form', ['course' => new Course()]);
+        return view('courses.form', [
+            'course' => new Course()
+        ]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(StoreCourseRequest $request)
     {
-        $course = $request->user()->courses()->create($request->validated());
+        $request->user()->courses()->create(
+            $request->validated()
+        );
 
         return redirect()->route('courses.index')
             ->with('status', 'Course created successfully.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Course $course)
     {
+        Gate::authorize('manage-course', $course);
+
         return view('courses.show', compact('course'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Course $course)
     {
+        Gate::authorize('manage-course', $course);
+
         return view('courses.form', compact('course'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateCourseRequest $request, Course $course)
-    {
+    public function update(
+        UpdateCourseRequest $request,
+        Course $course
+    ) {
+        Gate::authorize('manage-course', $course);
+
         $course->update($request->validated());
 
         return redirect()->route('courses.index')
             ->with('status', 'Course updated successfully.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Course $course)
     {
+        Gate::authorize('manage-course', $course);
+
         $course->delete();
 
         return redirect()->route('courses.index')
