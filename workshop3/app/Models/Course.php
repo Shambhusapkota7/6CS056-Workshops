@@ -11,6 +11,7 @@ class Course extends Model
         'description',
         'duration',
         'fee',
+        'user_id',
     ];
 
     protected function casts(): array
