@@ -1,0 +1,1 @@
+@extends('layout') @section('content')<h1>{{ $student->name }}</h1><p>{{ $student->email }} · {{ $student->phone }}</p><p>{{ $student->address }}</p><a href="{{ route('students.index') }}">Back</a>@endsection

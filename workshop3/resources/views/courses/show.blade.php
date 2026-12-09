@@ -1,0 +1,1 @@
+@extends('layout') @section('content')<h1>{{ $course->name }}</h1><p>{{ $course->description }}</p><p>{{ $course->duration }} · ${{ $course->fee }}</p><a href="{{ route('courses.index') }}">Back</a>@endsection
