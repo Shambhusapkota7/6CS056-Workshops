@@ -13,7 +13,9 @@ class StudentController extends Controller
      */
     public function index()
     {
-        //
+        $students = Student::latest()->get();
+
+        return view('students.index', compact('students'));
     }
 
     /**
@@ -21,7 +23,7 @@ class StudentController extends Controller
      */
     public function create()
     {
-        //
+        return view('students.form', ['student' => new Student()]);
     }
 
     /**
@@ -29,7 +31,10 @@ class StudentController extends Controller
      */
     public function store(StoreStudentRequest $request)
     {
-        //
+        Student::create($request->validated());
+
+        return redirect()->route('students.index')
+            ->with('status', 'Student created successfully.');
     }
 
     /**
@@ -37,7 +42,7 @@ class StudentController extends Controller
      */
     public function show(Student $student)
     {
-        //
+        return view('students.show', compact('student'));
     }
 
     /**
@@ -45,7 +50,7 @@ class StudentController extends Controller
      */
     public function edit(Student $student)
     {
-        //
+        return view('students.form', compact('student'));
     }
 
     /**
@@ -53,7 +58,10 @@ class StudentController extends Controller
      */
     public function update(UpdateStudentRequest $request, Student $student)
     {
-        //
+        $student->update($request->validated());
+
+        return redirect()->route('students.index')
+            ->with('status', 'Student updated successfully.');
     }
 
     /**
@@ -61,6 +69,9 @@ class StudentController extends Controller
      */
     public function destroy(Student $student)
     {
-        //
+        $student->delete();
+
+        return redirect()->route('students.index')
+            ->with('status', 'Student deleted successfully.');
     }
 }

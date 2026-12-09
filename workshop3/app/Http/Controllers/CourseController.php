@@ -13,7 +13,9 @@ class CourseController extends Controller
      */
     public function index()
     {
-        //
+        $courses = Course::with('user')->latest()->get();
+
+        return view('courses.index', compact('courses'));
     }
 
     /**
@@ -21,7 +23,7 @@ class CourseController extends Controller
      */
     public function create()
     {
-        //
+        return view('courses.form', ['course' => new Course()]);
     }
 
     /**
@@ -29,7 +31,10 @@ class CourseController extends Controller
      */
     public function store(StoreCourseRequest $request)
     {
-        //
+        $course = $request->user()->courses()->create($request->validated());
+
+        return redirect()->route('courses.index')
+            ->with('status', 'Course created successfully.');
     }
 
     /**
@@ -37,7 +42,7 @@ class CourseController extends Controller
      */
     public function show(Course $course)
     {
-        //
+        return view('courses.show', compact('course'));
     }
 
     /**
@@ -45,7 +50,7 @@ class CourseController extends Controller
      */
     public function edit(Course $course)
     {
-        //
+        return view('courses.form', compact('course'));
     }
 
     /**
@@ -53,7 +58,10 @@ class CourseController extends Controller
      */
     public function update(UpdateCourseRequest $request, Course $course)
     {
-        //
+        $course->update($request->validated());
+
+        return redirect()->route('courses.index')
+            ->with('status', 'Course updated successfully.');
     }
 
     /**
@@ -61,6 +69,9 @@ class CourseController extends Controller
      */
     public function destroy(Course $course)
     {
-        //
+        $course->delete();
+
+        return redirect()->route('courses.index')
+            ->with('status', 'Course deleted successfully.');
     }
 }

@@ -19,4 +19,9 @@ class Course extends Model
             'fee' => 'decimal:2',
         ];
     }
+
+    public function user()
+    {
+        return $this->belongsTo(\App\Models\User::class);
+    }
 }
