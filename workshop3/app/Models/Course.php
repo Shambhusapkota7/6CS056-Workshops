@@ -11,7 +11,6 @@ class Course extends Model
         'description',
         'duration',
         'fee',
-        'user_id',
     ];
 
     protected function casts(): array
@@ -23,6 +22,6 @@ class Course extends Model
 
     public function user()
     {
-        return $this->belongsTo(\App\Models\User::class);
+        return $this->belongsTo(User::class);
     }
 }

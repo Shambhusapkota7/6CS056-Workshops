@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -11,6 +12,7 @@ class StudentApiTest extends TestCase
 
     public function test_student_api_supports_crud_and_returns_resource_json(): void
     {
+        $this->actingAs(User::factory()->create());
         $studentData = [
             'name' => 'Asha Rai',
             'email' => 'asha@example.com',
@@ -50,6 +52,8 @@ class StudentApiTest extends TestCase
 
     public function test_student_requests_validate_fields_and_allow_existing_email_on_update(): void
     {
+        $this->actingAs(User::factory()->create());
+
         $this->postJson('/api/students', ['email' => 'not-an-email'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['name', 'email', 'phone']);
@@ -67,5 +71,23 @@ class StudentApiTest extends TestCase
         ])
             ->assertOk()
             ->assertJsonPath('data.email', 'asha@example.com');
+    }
+
+    public function test_student_api_requires_authentication_and_students_are_shared(): void
+    {
+        $this->getJson('/api/students')->assertUnauthorized();
+
+        $student = $this->actingAs(User::factory()->create())
+            ->postJson('/api/students', [
+                'name' => 'Asha Rai',
+                'email' => 'asha@example.com',
+                'phone' => '555-0101',
+            ])
+            ->assertCreated();
+
+        $this->actingAs(User::factory()->create())
+            ->getJson('/api/students/'.$student->json('data.id'))
+            ->assertOk()
+            ->assertJsonPath('data.name', 'Asha Rai');
     }
 }

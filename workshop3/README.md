@@ -23,7 +23,13 @@ Laravel is accessible, powerful, and provides tools required for large, robust a
 
 ## Training API
 
-The JSON API is available under `/api`:
+The JSON API is available under `/api` and requires an authenticated web
+session. Sign in through `/login` first, then make same-origin API requests
+using that session. Course endpoints return only the signed-in user's courses;
+administrators can access all courses. Student endpoints are shared among
+authenticated users.
+
+Available endpoints:
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
@@ -44,8 +50,9 @@ Student fields are `name`, `email`, `phone`, and optional `address` and
 creation returns `201`, deletion returns `204`, and validation errors return
 `422`.
 
-Run `php artisan migrate` before using the endpoints and
-`php artisan test` to run the feature tests.
+Run `php artisan migrate` and `php artisan db:seed` to apply the schema and
+create the administrator account. Run `php artisan test` to run the feature
+tests.
 
 ## Learning Laravel
 

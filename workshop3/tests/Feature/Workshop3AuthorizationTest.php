@@ -31,6 +31,42 @@ class Workshop3AuthorizationTest extends TestCase
         $this->assertTrue(Hash::check('Password123!', $user->password));
     }
 
+    public function test_registration_rejects_duplicate_emails_and_mismatched_passwords(): void
+    {
+        User::factory()->create(['email' => 'existing@example.com']);
+
+        $this->post('/register', [
+            'name' => 'Another Member',
+            'email' => 'existing@example.com',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Different123!',
+        ])->assertSessionHasErrors(['email', 'password']);
+
+        $this->assertSame(1, User::count());
+    }
+
+    public function test_login_regenerates_session_and_rejects_invalid_credentials(): void
+    {
+        $user = User::factory()->create([
+            'password' => 'Password123!',
+        ]);
+
+        $this->post('/login', [
+            'email' => 'missing@example.com',
+            'password' => 'Password123!',
+        ])->assertSessionHasErrors('email');
+
+        $this->get('/login')->assertOk();
+        $sessionId = session()->getId();
+
+        $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'Password123!',
+        ])->assertRedirect('/courses');
+
+        $this->assertNotSame($sessionId, session()->getId());
+    }
+
     public function test_login_logout_and_protected_routes(): void
     {
         $user = User::factory()->create([
@@ -48,6 +84,14 @@ class Workshop3AuthorizationTest extends TestCase
 
         $this->post('/logout')->assertRedirect('/');
         $this->get('/courses')->assertRedirect('/login');
+    }
+
+    public function test_course_and_student_pages_require_authentication(): void
+    {
+        $this->get('/courses')->assertRedirect('/login');
+        $this->get('/courses/create')->assertRedirect('/login');
+        $this->get('/students')->assertRedirect('/login');
+        $this->get('/students/create')->assertRedirect('/login');
     }
 
     public function test_course_owner_is_set_from_authenticated_user(): void
