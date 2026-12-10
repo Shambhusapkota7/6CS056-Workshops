@@ -4,12 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ?? 'Training Institute' }}</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
     @include('components.navbar')
     <main>
         @if (session('status'))
-            <p>{{ session('status') }}</p>
+            <p class="status">{{ session('status') }}</p>
         @endif
 
         @if ($errors->any())

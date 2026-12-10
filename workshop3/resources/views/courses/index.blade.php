@@ -4,7 +4,7 @@
     <h1>Courses</h1>
     <p><a href="{{ route('courses.create') }}">Create course</a></p>
 
-    <div>
+    <div class="table-container">
         <table border="1" cellpadding="6" cellspacing="0">
             <thead>
                 <tr>
