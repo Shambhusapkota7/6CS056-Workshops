@@ -14,11 +14,11 @@ class StoreStudentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'required|string|max:255',
+            'name' => ['required', 'string', 'max:255', 'regex:/^\p{L}[\p{L}\p{M} .’\x27-]*$/u'],
             'email' => 'required|email|max:255|unique:students,email',
-            'phone' => 'required|string|max:20',
+            'phone' => ['required', 'string', 'max:20', 'regex:/^\+?[0-9][0-9 ()-]*[0-9]$/', 'regex:/^(?:\D*\d){7,15}\D*$/'],
             'address' => 'nullable|string|max:500',
-            'date_of_birth' => 'nullable|date',
+            'date_of_birth' => 'nullable|date|before:today',
         ];
     }
 }
