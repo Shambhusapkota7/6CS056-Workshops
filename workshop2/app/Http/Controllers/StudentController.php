@@ -13,7 +13,9 @@ class StudentController extends Controller
      */
     public function index()
     {
-        //
+        return view('student.list', [
+            'students' => Student::all(),
+        ]);
     }
 
     /**
@@ -21,7 +23,7 @@ class StudentController extends Controller
      */
     public function create()
     {
-        //
+        return view('student.create');
     }
 
     /**
@@ -29,7 +31,11 @@ class StudentController extends Controller
      */
     public function store(StoreStudentRequest $request)
     {
-        //
+        $student = Student::create($request->validated());
+
+        return redirect()
+            ->route('students.index')
+            ->with('success', "Student {$student->name} created successfully!");
     }
 
     /**
@@ -37,7 +43,7 @@ class StudentController extends Controller
      */
     public function show(Student $student)
     {
-        //
+        return view('student.detail', ['student' => $student]);
     }
 
     /**
@@ -45,7 +51,7 @@ class StudentController extends Controller
      */
     public function edit(Student $student)
     {
-        //
+        return view('student.edit', ['student' => $student]);
     }
 
     /**
@@ -53,7 +59,11 @@ class StudentController extends Controller
      */
     public function update(UpdateStudentRequest $request, Student $student)
     {
-        //
+        $student->update($request->validated());
+
+        return redirect()
+            ->route('students.show', $student)
+            ->with('success', 'Student updated successfully!');
     }
 
     /**
@@ -61,6 +71,10 @@ class StudentController extends Controller
      */
     public function destroy(Student $student)
     {
-        //
+        $student->delete();
+
+        return redirect()
+            ->route('students.index')
+            ->with('success', 'Student deleted successfully!');
     }
 }
