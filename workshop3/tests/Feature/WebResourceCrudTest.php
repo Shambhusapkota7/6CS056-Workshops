@@ -31,7 +31,8 @@ class WebResourceCrudTest extends TestCase
 
         $this->get(route('students.index'))
             ->assertOk()
-            ->assertSee('Asha Rai');
+            ->assertSee('student-table-body', false)
+            ->assertDontSee('Asha Rai');
         $this->get(route('students.show', $student))
             ->assertOk()
             ->assertSee('asha@example.com');

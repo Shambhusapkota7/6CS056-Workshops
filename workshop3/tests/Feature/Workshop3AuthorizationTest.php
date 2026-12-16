@@ -131,10 +131,8 @@ class Workshop3AuthorizationTest extends TestCase
             ->get('/students')
             ->assertOk()
             ->assertSee('<table', false)
-            ->assertSee('Student Example')
-            ->assertSee('student@example.com')
-            ->assertSee('Kathmandu')
-            ->assertSee('2002-10-23')
+            ->assertSee('student-table-body', false)
+            ->assertDontSee('Student Example')
             ->assertDontSee('<style', false)
             ->assertDontSee('style=', false);
 
