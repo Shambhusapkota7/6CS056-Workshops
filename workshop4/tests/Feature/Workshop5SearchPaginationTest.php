@@ -78,7 +78,9 @@ class Workshop5SearchPaginationTest extends TestCase
             ->assertOk()
             ->assertJsonPath('current_page', 1)
             ->assertJsonPath('last_page', 2)
-            ->assertJsonCount(10, 'students');
+            ->assertJsonCount(10, 'students')
+            ->assertJsonPath('students.0.date_of_birth', '2001-01-01')
+            ->assertJsonPath('students.0.age', now()->parse('2001-01-01')->age);
 
         $this->actingAs($user)
             ->getJson(route('students.data', ['page' => 2, 'search' => 'Student']))

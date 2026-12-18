@@ -14,10 +14,19 @@ class Student extends Model
         'date_of_birth',
     ];
 
+    protected $appends = [
+        'age',
+    ];
+
     protected function casts(): array
     {
         return [
-            'date_of_birth' => 'date',
+            'date_of_birth' => 'date:Y-m-d',
         ];
+    }
+
+    public function getAgeAttribute(): ?int
+    {
+        return $this->date_of_birth?->age;
     }
 }
